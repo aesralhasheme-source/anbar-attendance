@@ -3,976 +3,351 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام الحضور الذكي - الصف الرابع (2026–2027) | جامعة الأنبار</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Cairo -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- QRCode.js -->
+  <title>نظام الحضور الذكي - الصف الرابع (2026-2027) | جامعة الأنبار</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --navy: #0f2942;
+      --primary: #0f2942;
       --emerald: #0b4f3f;
-      --gold: #c59b27;
-      --gold-light: #e5c35c;
+      --accent: #c59b27;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --success: #059669;
     }
-    body {
-      font-family: 'Cairo', sans-serif;
-      background-color: #f1f5f9;
-      color: #1e293b;
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 18px; }
+    .card {
+      background: var(--card); border-radius: 16px; padding: 22px;
+      box-shadow: 0 8px 24px rgba(15, 41, 66, 0.08); border: 1px solid #e2e8f0; margin-bottom: 18px;
     }
-    .bg-navy { background-color: var(--navy); }
-    .text-navy { color: var(--navy); }
-    .border-navy { border-color: var(--navy); }
-    .bg-emerald-royal { background-color: var(--emerald); }
-    .text-emerald-royal { color: var(--emerald); }
-    .bg-gold { background-color: var(--gold); }
-    .text-gold { color: var(--gold); }
-    .border-gold { border-color: var(--gold); }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-8px); }
-      40%, 80% { transform: translateX(8px); }
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--emerald));
+      color: #fff; border-radius: 18px; padding: 22px; text-align: center;
+      border-bottom: 4px solid var(--accent); margin-bottom: 18px;
     }
-    .animate-shake { animation: shake 0.35s ease-in-out; }
-
-    /* Print Styling for PDF Export */
-    @media print {
-      body {
-        background: #fff !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-      .no-print { display: none !important; }
-      .print-only { display: block !important; }
-      .print-card {
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
-        break-inside: avoid;
-      }
+    .header h1 { margin: 0; font-size: 22px; font-weight: 800; }
+    .header p { margin: 4px 0 0; font-size: 13.5px; color: #e2e8f0; }
+    .btn {
+      background: var(--emerald); color: #fff; border: none; padding: 12px 20px;
+      border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
-    .print-only { display: none; }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn:disabled { background: #94a3b8; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--primary); }
+    .btn-gold { background: var(--accent); color: #091826; }
+    .btn-danger { background: var(--danger); }
+    input, select {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 15px; outline: none; background: #fff;
+    }
+    input:focus, select:focus { border-color: var(--emerald); }
+    .status-box {
+      padding: 12px 16px; border-radius: 10px; font-weight: 700; text-align: center;
+      margin: 12px 0; font-size: 14.5px;
+    }
+    .status-ok { background: #d1fae5; color: #065f46; border: 1px solid #34d399; }
+    .status-err { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+    .status-info { background: #e0f2fe; color: #075985; border: 1px solid #38bdf8; }
+    .code-display {
+      font-size: 32px; font-weight: 800; letter-spacing: 6px; color: var(--primary);
+      background: #f8fafc; border: 2px dashed var(--accent); border-radius: 12px;
+      padding: 10px 20px; text-align: center; margin: 12px 0;
+    }
+    #qrcode { display: flex; justify-content: center; padding: 16px; background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+    .tabs { display: flex; gap: 10px; justify-content: center; margin-bottom: 18px; }
+    .hidden { display: none !important; }
+    label { display: block; font-weight: 700; margin: 10px 0 6px; font-size: 14px; color: var(--primary); }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🎓 نظام الحضور الذكي — الصف الرابع (2026–2027)</h1>
+    <p>جامعة الأنبار | إشراف: الأستاذ الدكتور أيسر محمد فاضل</p>
+  </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed top-5 left-5 z-50 max-w-sm w-full px-4 py-3 rounded-xl shadow-2xl border-r-4 text-white text-sm font-bold flex items-center gap-2 no-print transition-all"></div>
+  <!-- شريط التبديل -->
+  <div class="tabs" id="nav-tabs">
+    <button class="btn btn-primary" onclick="showView('student')">📱 بوابة الطالب</button>
+    <button class="btn btn-gold" onclick="showView('teacher')">🔐 لوحة الأستاذ</button>
+  </div>
 
-  <!-- Top Navigation Bar -->
-  <header class="bg-gradient-to-l from-[#0f2942] via-[#0b3546] to-[#0b4f3f] text-white shadow-lg border-b-4 border-gold no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5 text-center md:text-right">
-        <div class="w-12 h-12 rounded-2xl bg-white/10 border border-gold/70 flex items-center justify-center shrink-0">
-          <svg class="w-7 h-7 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75zM6.75 16.5h.75v.75h-.75v-.75zM16.5 6.75h.75v.75h-.75v-.75zM13.5 13.5h.75v.75h-.75v-.75zM13.5 19.5h.75v.75h-.75v-.75zM19.5 13.5h.75v.75h-.75v-.75zM19.5 19.5h.75v.75h-.75v-.75zM16.5 16.5h.75v.75h-.75v-.75z"/>
-          </svg>
-        </div>
+  <!-- بوابة تسجيل حضور الطالب -->
+  <div id="student-view" class="card">
+    <h2 style="margin-top:0; color:var(--emerald); text-align:center;">بوابة تسجيل حضور الطالب</h2>
+    <div id="student-session-status" class="status-box status-info">⏳ جاري التحقق من وجود جلسة نشطة...</div>
+
+    <div style="text-align:center; margin-bottom:14px;">
+      <button class="btn btn-primary" onclick="checkCloudSession()">🔄 تحديث حالة الجلسة الآن</button>
+    </div>
+
+    <label>ابحث عن اسمك أو معرفك (مثال: G4-001)</label>
+    <input type="text" id="student-search" placeholder="اكتب اسمك أو رقمك لتصفية القائمة..." oninput="filterStudents()" />
+
+    <label>اختر اسمك من القائمة (31 طالباً)</label>
+    <select id="student-select"></select>
+
+    <label>رمز التحقق المعروض على شاشة الأستاذ (6 أرقام)</label>
+    <input type="text" id="student-code" placeholder="أدخل رمز التحقق..." maxlength="6" style="text-align:center; font-size:20px; letter-spacing:4px; font-weight:700;" />
+
+    <button class="btn" id="submit-att-btn" style="width:100%; margin-top:16px; padding:14px;" onclick="submitAttendance()">
+      ✅ تأكيد وتسجيل الحضور
+    </button>
+
+    <div id="student-result" class="status-box hidden"></div>
+  </div>
+
+  <!-- لوحة تحكم الأستاذ -->
+  <div id="teacher-view" class="card hidden">
+    <div id="teacher-login">
+      <h2 style="margin-top:0; color:var(--primary); text-align:center;">🔐 دخول الأستاذ الدكتور أيسر محمد فاضل</h2>
+      <label>كلمة المرور</label>
+      <input type="password" id="teacher-pwd" placeholder="أدخل كلمة المرور..." onkeydown="if(event.key==='Enter') loginTeacher()" />
+      <button class="btn btn-gold" style="width:100%; margin-top:14px;" onclick="loginTeacher()">دخول إلى لوحة التحكم</button>
+      <div id="login-err" class="status-box status-err hidden">❌ كلمة المرور غير صحيحة</div>
+    </div>
+
+    <div id="teacher-panel" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h2 style="margin:0; color:var(--primary);">لوحة إدارة جلسات الحضور (QR)</h2>
+        <button class="btn btn-danger" onclick="logoutTeacher()">🔒 خروج</button>
+      </div>
+
+      <div class="grid-2">
         <div>
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">نظام الحضور الذكي — الصف الرابع (2026–2027)</h1>
-          <p class="text-amber-200/95 text-xs sm:text-sm font-semibold">جامعة الأنبار | إدارة وملكية: الأستاذ الدكتور أيسر محمد فاضل</p>
+          <label>مدة صلاحية الجلسة (بالدقائق)</label>
+          <input type="number" id="session-duration" value="15" min="1" max="120" />
+          <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+            <button class="btn" onclick="startCloudSession()">🚀 فتح جلسة حضور وتوليد QR</button>
+            <button class="btn btn-danger" onclick="closeCloudSession()">⛔ إغلاق الجلسة</button>
+          </div>
+          <div id="teacher-status" class="status-box status-info hidden"></div>
+          <div id="active-code-wrap" class="hidden">
+            <label style="text-align:center;">رمز التحقق الذي يظهر للطلبة:</label>
+            <div class="code-display" id="display-code">------</div>
+            <p style="text-align:center; color:var(--muted); font-size:13px;" id="display-expiry"></p>
+          </div>
         </div>
-      </div>
-
-      <!-- Main Tabs -->
-      <nav class="flex flex-wrap items-center justify-center gap-2">
-        <button id="tabBtnAdmin" onclick="switchTab('admin')" class="px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer bg-gold text-[#0f2942] shadow">
-          لوحة تحكم الأستاذ وجلسة QR
-        </button>
-        <button id="tabBtnStudent" onclick="switchTab('student')" class="px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer bg-white/10 hover:bg-white/20 text-white border border-white/20">
-          بوابة تسجيل الطالب (عبر QR)
-        </button>
-      </nav>
-    </div>
-  </header>
-
-  <!-- Official Print Header -->
-  <div class="print-only max-w-5xl mx-auto px-6 pt-6 pb-4 border-b-2 border-navy mb-6">
-    <div class="flex items-center justify-between">
-      <div>
-        <h1 class="text-2xl font-extrabold text-navy">كشف الحضور والغياب — الصف الرابع (2026–2027)</h1>
-        <p class="text-sm text-slate-600 mt-1">جامعة الأنبار — بإشراف: الأستاذ الدكتور أيسر محمد فاضل</p>
-      </div>
-      <div class="text-left text-xs text-slate-600 leading-relaxed">
-        <p><strong>المادة:</strong> <span id="printSubject">—</span></p>
-        <p><strong>التاريخ:</strong> <span id="printDate">—</span></p>
+        <div style="text-align:center;">
+          <label style="text-align:center;">امسح رمز QR بكاميرا الهاتف:</label>
+          <div id="qrcode"><span style="color:var(--muted);">لم يتم توليد رمز بعد</span></div>
+          <p id="qr-url-text" style="font-size:12px; color:var(--muted); word-break:break-all; margin-top:8px;"></p>
+        </div>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+<script>
+  // ======= رابط Google Apps Script الخاص بك =======
+  const API_URL = "https://script.google.com/macros/s/AKfycbzudl3Jfsj86Q4R2iuzT5qx5cG_cKsbtoozu8JcZWWuk_N0wYTyILPANWq0_S9mfdQ4ew/exec";
+  const TEACHER_PASSWORD = "44448888";
 
-    <!-- ==================== TAB 1: ADMIN DASHBOARD ==================== -->
-    <section id="tabAdmin" class="space-y-6">
+  const STUDENTS = [
+    {id:"G4-001",name:"آيه خليل كامل كاظم"},{id:"G4-002",name:"آيه محمد سرحان نايف"},
+    {id:"G4-003",name:"إبراهيم صباح عباس"},{id:"G4-004",name:"أروى علاء خضر عباس"},
+    {id:"G4-005",name:"تبارك لطيف شهاب أسعد"},{id:"G4-006",name:"خوله عبدالكريم عبدالعزيز"},
+    {id:"G4-007",name:"داليا عبد الحكيم نومان"},{id:"G4-008",name:"ديانه خالد محمود"},
+    {id:"G4-009",name:"ريام أحمد عبد حمادي"},{id:"G4-010",name:"ساره مصطفى حامد جاسم"},
+    {id:"G4-011",name:"سامي شاكر عطا الله"},{id:"G4-012",name:"سبأ ناجي جاسم حمادي"},
+    {id:"G4-013",name:"سجى طالب محمد"},{id:"G4-014",name:"سالم محمد جاسم"},
+    {id:"G4-015",name:"سوالف فليح مشرف"},{id:"G4-016",name:"صفا هيثم عبد حمد"},
+    {id:"G4-017",name:"ضحى عبد السالم حامد"},{id:"G4-018",name:"عبد العزيز سامي إبراهيم"},
+    {id:"G4-019",name:"عبد الله أحمد عبد الله"},{id:"G4-020",name:"عذراء نواف حميد محسن"},
+    {id:"G4-021",name:"علياء سعد عبد خلف"},{id:"G4-022",name:"عمر صالح عايد"},
+    {id:"G4-023",name:"غسق لؤي لطفي صبار"},{id:"G4-024",name:"مريم أحمد بحر طه"},
+    {id:"G4-025",name:"مريم مفيد أحمد عواد"},{id:"G4-026",name:"مصطفى عبد الله خلف"},
+    {id:"G4-027",name:"منى عماد فرحان كناص"},{id:"G4-028",name:"نبأ خميس احمد عبد"},
+    {id:"G4-029",name:"نبأ قاسم خلف علي"},{id:"G4-030",name:"نجلاء فاضل محل شهاب"},
+    {id:"G4-031",name:"وعد محمد خليفه فليح"}
+  ];
 
-      <!-- Admin Login Screen Overlay (inline card inside admin tab) -->
-      <div id="adminLockCard" class="max-w-md mx-auto my-8 bg-white rounded-3xl shadow-xl overflow-hidden border-t-4 border-gold no-print">
-        <div class="bg-gradient-to-br from-[#0f2942] to-[#0b4f3f] px-6 py-8 text-center text-white">
-          <div class="w-16 h-16 mx-auto rounded-2xl bg-white/10 border border-gold/80 flex items-center justify-center mb-4">
-            <svg class="w-8 h-8 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
-            </svg>
-          </div>
-          <h2 class="text-xl font-extrabold">نظام الحضور الذكي - الصف الرابع (2026–2027)</h2>
-          <div class="inline-block mt-3 px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200 text-xs font-bold">
-            إدارة وملكية: الأستاذ الدكتور أيسر محمد فاضل
-          </div>
-        </div>
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
 
-        <form id="adminLoginForm" class="p-6 sm:p-7 space-y-4">
-          <p class="text-center text-sm text-slate-600 leading-relaxed">
-            هذه اللوحة محمية. يرجى إدخال رمز المرور المعتمد لفتح لوحة تحكم الأستاذ وإدارة جلسات الحضور.
-          </p>
-          <div>
-            <label for="adminPwd" class="block text-xs font-bold text-slate-700 mb-1.5">رمز المرور السري</label>
-            <div class="relative">
-              <input id="adminPwd" type="password" required placeholder="أدخل رمز المرور..."
-                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-navy focus:ring-2 focus:ring-navy/20 outline-none text-sm font-semibold pl-11 text-center tracking-widest" />
-              <button type="button" onclick="toggleAdminPwd()" aria-label="إظهار أو إخفاء الرمز"
-                class="absolute inset-y-0 left-0 flex items-center px-3.5 text-slate-400 hover:text-navy cursor-pointer">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                </svg>
-              </button>
-            </div>
-          </div>
-          <p id="adminLoginError" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-center">
-            رمز المرور غير صحيح. يرجى المحاولة مرة أخرى بإذن المالك.
-          </p>
-          <button type="submit" class="w-full py-3 rounded-xl bg-navy hover:bg-slate-800 text-white font-extrabold text-sm shadow-lg transition cursor-pointer">
-            دخول إلى لوحة الأستاذ
-          </button>
-        </form>
-      </div>
+  function showView(view) {
+    document.getElementById('student-view').classList.toggle('hidden', view !== 'student');
+    document.getElementById('teacher-view').classList.toggle('hidden', view !== 'teacher');
+    if (view === 'student') checkCloudSession();
+  }
 
-      <!-- Unlocked Admin Dashboard -->
-      <div id="adminDashboard" class="hidden space-y-6">
+  function populateStudents(list) {
+    const sel = document.getElementById('student-select');
+    sel.innerHTML = list.map(s => `<option value="${s.id}">${s.id} — ${s.name}</option>`).join('');
+  }
 
-        <!-- Action Bar -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
-          <div class="flex items-center gap-2 text-sm font-bold text-navy">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-            <span>مرحباً، الأستاذ الدكتور أيسر محمد فاضل</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="openStudentsModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy text-xs sm:text-sm font-bold transition cursor-pointer">
-              إدارة بيانات الطلبة (الأرقام الجامعية)
-            </button>
-            <button onclick="exportCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-royal hover:bg-emerald-900 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
-              تصدير CSV
-            </button>
-            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-gold hover:bg-amber-600 text-[#0f2942] text-xs sm:text-sm font-bold transition cursor-pointer">
-              طباعة التقرير PDF
-            </button>
-            <button onclick="lockAdmin()" class="px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
-              قفل اللوحة
-            </button>
-          </div>
-        </div>
+  function filterStudents() {
+    const q = document.getElementById('student-search').value.trim().toLowerCase();
+    const filtered = STUDENTS.filter(s => s.id.toLowerCase().includes(q) || s.name.includes(q));
+    populateStudents(filtered);
+  }
 
-        <!-- Session Creator + Active QR Display -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 no-print">
-          <!-- Create Session Form -->
-          <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
-            <h2 class="text-lg font-extrabold text-navy border-b border-slate-100 pb-3 flex items-center gap-2">
-              <span class="w-1.5 h-5 bg-gold rounded-full inline-block"></span>
-              <span>إنشاء جلسة محاضرة جديدة</span>
-            </h2>
-
-            <div class="space-y-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">اسم المادة / المحاضرة</label>
-                <input id="sessionSubject" type="text" placeholder="مثال: النقد الأدبي الحديث" value="المحاضرة الصباحية - الصف الرابع"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-navy outline-none text-sm font-semibold" />
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1">تاريخ المحاضرة</label>
-                  <input id="sessionDate" type="date"
-                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-navy outline-none text-sm font-semibold" />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1">مدة الصلاحية</label>
-                  <select id="sessionDuration" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-navy outline-none text-sm font-semibold bg-white">
-                    <option value="5">5 دقائق</option>
-                    <option value="10" selected>10 دقائق</option>
-                    <option value="15">15 دقيقة</option>
-                    <option value="30">30 دقيقة</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <button onclick="startNewSession()" class="w-full py-3 rounded-xl bg-navy hover:bg-slate-800 text-white font-extrabold text-sm shadow transition cursor-pointer">
-              بدء الجلسة وتوليد رمز QR
-            </button>
-
-            <div id="hashInfoBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 space-y-1 break-all">
-              <p><strong class="text-navy">بصمة الجلسة (SHA-256):</strong> <span id="displayTokenHash">—</span></p>
-              <p><strong class="text-navy">بصمة رمز التحقق (SHA-256):</strong> <span id="displayCodeHash">—</span></p>
-            </div>
-          </div>
-
-          <!-- Active QR Card -->
-          <div class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col justify-center">
-            <div id="noSessionPlaceholder" class="text-center py-10 text-slate-400">
-              <svg class="w-16 h-16 mx-auto mb-3 opacity-40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5z"/>
-              </svg>
-              <p class="font-bold text-slate-600">لا توجد جلسة نشطة حالياً</p>
-              <p class="text-xs mt-1">اضغط على "بدء الجلسة وتوليد رمز QR" لعرض الباركود ورمز التحقق للطلبة.</p>
-            </div>
-
-            <div id="activeSessionBox" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
-              <!-- QR Code Container -->
-              <div class="flex flex-col items-center">
-                <div class="p-3 bg-white border-4 border-navy rounded-2xl shadow-md">
-                  <div id="qrcodeCanvas"></div>
-                </div>
-                <p class="text-xs text-slate-500 mt-2 font-semibold">امسح الرمز بكاميرا الهاتف لتسجيل الحضور</p>
-              </div>
-
-              <!-- Verification Code & Timer -->
-              <div class="space-y-4 text-center sm:text-right">
-                <div>
-                  <span id="sessionStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                    جلسة نشطة الآن
-                  </span>
-                  <h3 id="activeSubjectLabel" class="text-lg font-extrabold text-navy mt-2">—</h3>
-                  <p class="text-xs text-slate-500">رقم الجلسة: <strong id="activeSessionId">#—</strong> | التاريخ: <span id="activeDateLabel">—</span></p>
-                </div>
-
-                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center">
-                  <p class="text-xs font-bold text-slate-500 mb-1">رمز التحقق العشوائي (6 أرقام)</p>
-                  <p id="activeVerifyCode" class="text-4xl font-extrabold text-navy tracking-[0.2em]">------</p>
-                </div>
-
-                <div class="flex items-center justify-center sm:justify-between bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5">
-                  <span class="text-xs font-bold text-amber-900">الوقت المتبقي:</span>
-                  <span id="countdownTimer" class="text-lg font-extrabold text-amber-700 font-mono">00:00</span>
-                </div>
-
-                <div class="flex flex-wrap gap-2">
-                  <button onclick="regenerateCode()" class="flex-1 py-2 px-3 rounded-xl bg-emerald-royal hover:bg-emerald-900 text-white text-xs font-bold transition cursor-pointer">
-                    تجديد الرمز والـ QR
-                  </button>
-                  <button onclick="endCurrentSession()" class="flex-1 py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition cursor-pointer">
-                    إنهاء الجلسة
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- KPI Stats Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 border-t-4 border-navy print-card text-center">
-            <p class="text-xs sm:text-sm font-bold text-slate-500">إجمالي الطلبة</p>
-            <p id="kpiTotal" class="text-3xl font-extrabold text-navy mt-2">31</p>
-          </div>
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 border-t-4 border-emerald-600 print-card text-center">
-            <p class="text-xs sm:text-sm font-bold text-slate-500">عدد الحاضرين</p>
-            <p id="kpiPresent" class="text-3xl font-extrabold text-emerald-700 mt-2">0</p>
-          </div>
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 border-t-4 border-rose-500 print-card text-center">
-            <p class="text-xs sm:text-sm font-bold text-slate-500">عدد الغائبين</p>
-            <p id="kpiAbsent" class="text-3xl font-extrabold text-rose-600 mt-2">31</p>
-          </div>
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 border-t-4 border-gold print-card text-center">
-            <p class="text-xs sm:text-sm font-bold text-slate-500">نسبة الحضور</p>
-            <p id="kpiRate" class="text-3xl font-extrabold text-navy mt-2">0%</p>
-          </div>
-        </div>
-
-        <!-- Live Attendance Table -->
-        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden print-card">
-          <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h3 class="text-lg font-extrabold text-navy flex items-center gap-2">
-              <span class="w-1.5 h-5 bg-gold rounded-full inline-block"></span>
-              <span>سجل حضور طلبة الصف الرابع (31 طالباً)</span>
-            </h3>
-            <div class="no-print w-full sm:w-72">
-              <input id="searchStudent" type="text" oninput="renderAttendanceTable()" placeholder="بحث بالاسم أو المعرف (G4-001)..."
-                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-navy outline-none text-sm" />
-            </div>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-right border-collapse">
-              <thead>
-                <tr class="bg-slate-50 text-slate-600 text-xs sm:text-sm font-bold border-b border-slate-200">
-                  <th class="py-3 px-4">#</th>
-                  <th class="py-3 px-4">المعرف</th>
-                  <th class="py-3 px-4">اسم الطالب الكامل</th>
-                  <th class="py-3 px-4">الرقم الجامعي</th>
-                  <th class="py-3 px-4 text-center">الحالة</th>
-                  <th class="py-3 px-4 text-center">وقت التسجيل</th>
-                  <th class="py-3 px-4 text-center no-print">إجراء يدوي</th>
-                </tr>
-              </thead>
-              <tbody id="attendanceTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
-            </table>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: STUDENT PORTAL ==================== -->
-    <section id="tabStudent" class="hidden max-w-xl mx-auto space-y-6">
-      <div class="bg-white rounded-3xl shadow-xl overflow-hidden border-t-4 border-emerald-royal">
-        <div class="bg-gradient-to-l from-[#0f2942] to-[#0b4f3f] p-6 text-center text-white">
-          <h2 class="text-xl font-extrabold">بوابة تسجيل حضور الطالب</h2>
-          <p class="text-amber-200 text-xs sm:text-sm mt-1">الصف الرابع (2026–2027) — جامعة الأنبار</p>
-        </div>
-
-        <div class="p-6 space-y-5">
-          <!-- Session Status Indicator -->
-          <div id="studentSessionInfo" class="rounded-2xl p-4 text-sm font-bold text-center border bg-slate-50 border-slate-200 text-slate-600">
-            جاري التحقق من حالة الجلسة...
-          </div>
-
-          <!-- Simulate QR Scan Button -->
-          <div class="flex flex-col sm:flex-row gap-2">
-            <button type="button" onclick="simulateQRScan()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-2 border border-slate-300">
-              <svg class="w-4 h-4 text-emerald-royal" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/>
-              </svg>
-              <span>مسح رمز QR / جلب الجلسة النشطة</span>
-            </button>
-          </div>
-
-          <form id="studentCheckinForm" class="space-y-4">
-            <!-- Student Search & Select -->
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">ابحث عن اسمك أو معرفك (مثال: G4-001)</label>
-              <input id="studentQuickSearch" type="text" oninput="filterStudentDropdown()" placeholder="اكتب اسمك أو رقمك لتصفية القائمة..."
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-royal outline-none text-sm mb-2" />
-              <select id="studentSelect" required class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:border-emerald-royal outline-none text-sm font-bold bg-white">
-                <option value="">-- اختر اسم الطالب --</option>
-              </select>
-            </div>
-
-            <!-- 6-digit Verification Code -->
-            <div>
-              <label for="studentVerifyCode" class="block text-xs font-bold text-slate-700 mb-1.5">رمز التحقق المعروض على شاشة الأستاذ (6 أرقام)</label>
-              <input id="studentVerifyCode" type="text" inputmode="numeric" maxlength="6" required placeholder="000000"
-                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-royal outline-none text-2xl font-extrabold text-center tracking-[0.25em]" />
-            </div>
-
-            <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-royal hover:bg-emerald-900 text-white font-extrabold text-base shadow-lg transition cursor-pointer">
-              تأكيد وتسجيل الحضور
-            </button>
-          </form>
-
-          <!-- Success / Error Message Box -->
-          <div id="studentResultBox" class="hidden rounded-2xl p-4 text-sm font-bold leading-relaxed border text-center"></div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Manage Students Modal (University IDs) -->
-  <div id="studentsModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border-t-4 border-gold">
-      <div class="p-5 bg-navy text-white flex items-center justify-between">
-        <h3 class="text-lg font-extrabold">إدارة بيانات الطلبة (الأرقام الجامعية)</h3>
-        <button onclick="closeStudentsModal()" class="text-slate-300 hover:text-white text-xl font-bold cursor-pointer">&times;</button>
-      </div>
-      <div class="p-5 overflow-y-auto flex-1 space-y-2" id="studentsModalBody"></div>
-      <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-        <button onclick="closeStudentsModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold cursor-pointer">إلغاء</button>
-        <button onclick="saveUniversityIds()" class="px-5 py-2 rounded-xl bg-emerald-royal hover:bg-emerald-900 text-white text-sm font-bold cursor-pointer">حفظ الأرقام الجامعية</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
-    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
-      نظام الحضور الذكي — الصف الرابع (2026–2027) | جميع الحقوق محفوظة © <strong>الأستاذ الدكتور أيسر محمد فاضل</strong> — جامعة الأنبار
-    </div>
-  </footer>
-
-  <script>
-    /* =========================================================================
-       1. CONFIGURATION & INITIAL DATA (31 Students of Grade 4)
-       ========================================================================= */
-    const ADMIN_PASSWORD = "44448888";
-    const STORAGE_KEYS = {
-      students: "aujll_g4_students_v1",
-      sessions: "aujll_g4_sessions_v1",
-      attendance: "aujll_g4_attendance_v1",
-      adminUnlocked: "aujll_g4_admin_unlocked_v1"
-    };
-
-    const DEFAULT_STUDENTS = [
-      { student_id: "G4-001", full_name: "آيه خليل كامل كاظم", university_id: "" },
-      { student_id: "G4-002", full_name: "آيه محمد سرحان نايف", university_id: "" },
-      { student_id: "G4-003", full_name: "إبراهيم صباح عباس", university_id: "" },
-      { student_id: "G4-004", full_name: "أروى علاء خضر عباس", university_id: "" },
-      { student_id: "G4-005", full_name: "تبارك لطيف شهاب أسعد", university_id: "" },
-      { student_id: "G4-006", full_name: "خوله عبدالكريم عبدالعزيز", university_id: "" },
-      { student_id: "G4-007", full_name: "داليا عبد الحكيم نومان", university_id: "" },
-      { student_id: "G4-008", full_name: "ديانه خالد محمود", university_id: "" },
-      { student_id: "G4-009", full_name: "ريام أحمد عبد حمادي", university_id: "" },
-      { student_id: "G4-010", full_name: "ساره مصطفى حامد جاسم", university_id: "" },
-      { student_id: "G4-011", full_name: "سامي شاكر عطا الله", university_id: "" },
-      { student_id: "G4-012", full_name: "سبأ ناجي جاسم حمادي", university_id: "" },
-      { student_id: "G4-013", full_name: "سجى طالب محمد", university_id: "" },
-      { student_id: "G4-014", full_name: "سالم محمد جاسم", university_id: "" },
-      { student_id: "G4-015", full_name: "سوالف فليح مشرف", university_id: "" },
-      { student_id: "G4-016", full_name: "صفا هيثم عبد حمد", university_id: "" },
-      { student_id: "G4-017", full_name: "ضحى عبد السالم حامد", university_id: "" },
-      { student_id: "G4-018", full_name: "عبد العزيز سامي إبراهيم", university_id: "" },
-      { student_id: "G4-019", full_name: "عبد الله أحمد عبد الله", university_id: "" },
-      { student_id: "G4-020", full_name: "عذراء نواف حميد محسن", university_id: "" },
-      { student_id: "G4-021", full_name: "علياء سعد عبد خلف", university_id: "" },
-      { student_id: "G4-022", full_name: "عمر صالح عايد", university_id: "" },
-      { student_id: "G4-023", full_name: "غسق لؤي لطفي صبار", university_id: "" },
-      { student_id: "G4-024", full_name: "مريم أحمد بحر طه", university_id: "" },
-      { student_id: "G4-025", full_name: "مريم مفيد أحمد عواد", university_id: "" },
-      { student_id: "G4-026", full_name: "مصطفى عبد الله خلف", university_id: "" },
-      { student_id: "G4-027", full_name: "منى عماد فرحان كناص", university_id: "" },
-      { student_id: "G4-028", full_name: "نبأ خميس احمد عبد", university_id: "" },
-      { student_id: "G4-029", full_name: "نبأ قاسم خلف علي", university_id: "" },
-      { student_id: "G4-030", full_name: "نجلاء فاضل محل شهاب", university_id: "" },
-      { student_id: "G4-031", full_name: "وعد محمد خليفه فليح", university_id: "" }
-    ];
-
-    let students = [];
-    let sessions = [];
-    let attendance = [];
-    let currentSession = null;
-    let countdownInterval = null;
-    let qrInstance = null;
-
-    /* =========================================================================
-       2. CRYPTOGRAPHIC HASHING (SHA-256)
-       ========================================================================= */
-    async function sha256(message) {
-      const msgBuffer = new TextEncoder().encode(message);
-      const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+  function loginTeacher() {
+    const pwd = document.getElementById('teacher-pwd').value.trim();
+    if (pwd === TEACHER_PASSWORD) {
+      document.getElementById('teacher-login').classList.add('hidden');
+      document.getElementById('teacher-panel').classList.remove('hidden');
+      document.getElementById('login-err').classList.add('hidden');
+    } else {
+      document.getElementById('login-err').classList.remove('hidden');
     }
+  }
 
-    function generateRandomCode() {
-      return Math.floor(100000 + Math.random() * 900000).toString();
-    }
+  function logoutTeacher() {
+    document.getElementById('teacher-pwd').value = '';
+    document.getElementById('teacher-panel').classList.add('hidden');
+    document.getElementById('teacher-login').classList.remove('hidden');
+  }
 
-    function generateToken() {
-      const arr = new Uint8Array(12);
-      crypto.getRandomValues(arr);
-      return Array.from(arr, b => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    /* =========================================================================
-       3. STORAGE HELPERS
-       ========================================================================= */
-    function loadData() {
-      const savedStudents = localStorage.getItem(STORAGE_KEYS.students);
-      students = savedStudents ? JSON.parse(savedStudents) : [...DEFAULT_STUDENTS];
-      sessions = JSON.parse(localStorage.getItem(STORAGE_KEYS.sessions) || "[]");
-      attendance = JSON.parse(localStorage.getItem(STORAGE_KEYS.attendance) || "[]");
-
-      // Pick latest session if exists
-      if (sessions.length > 0) {
-        currentSession = sessions[sessions.length - 1];
-      }
-    }
-
-    function saveData() {
-      localStorage.setItem(STORAGE_KEYS.students, JSON.stringify(students));
-      localStorage.setItem(STORAGE_KEYS.sessions, JSON.stringify(sessions));
-      localStorage.setItem(STORAGE_KEYS.attendance, JSON.stringify(attendance));
-    }
-
-    function showToast(message, type = "success") {
-      const toast = document.getElementById("toast");
-      toast.textContent = message;
-      toast.className = `fixed top-5 left-5 z-50 max-w-sm w-full px-4 py-3 rounded-xl shadow-2xl border-r-4 text-white text-sm font-bold flex items-center gap-2 no-print transition-all ${
-        type === "error" ? "bg-rose-800 border-rose-400" : "bg-navy border-gold"
-      }`;
-      toast.classList.remove("hidden");
-      setTimeout(() => toast.classList.add("hidden"), 3500);
-    }
-
-    /* =========================================================================
-       4. NAVIGATION & ADMIN AUTH
-       ========================================================================= */
-    function switchTab(tab) {
-      const adminSec = document.getElementById("tabAdmin");
-      const studentSec = document.getElementById("tabStudent");
-      const btnAdmin = document.getElementById("tabBtnAdmin");
-      const btnStudent = document.getElementById("tabBtnStudent");
-
-      if (tab === "admin") {
-        adminSec.classList.remove("hidden");
-        studentSec.classList.add("hidden");
-        btnAdmin.className = "px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer bg-gold text-[#0f2942] shadow";
-        btnStudent.className = "px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer bg-white/10 hover:bg-white/20 text-white border border-white/20";
-        renderAttendanceTable();
+  async function checkCloudSession() {
+    const box = document.getElementById('student-session-status');
+    box.className = 'status-box status-info';
+    box.textContent = '⏳ جاري التحقق من الجلسة النشطة...';
+    try {
+      const res = await fetch(`${API_URL}?action=getSession&t=${Date.now()}`);
+      const data = await res.json();
+      if (data.ok && data.session) {
+        const exp = new Date(data.session.expiresAt).toLocaleTimeString('ar-IQ');
+        box.className = 'status-box status-ok';
+        box.textContent = `✅ توجد جلسة حضور نشطة الآن (رقم: ${data.session.sessionId}) — تنتهي الساعة ${exp}`;
       } else {
-        adminSec.classList.add("hidden");
-        studentSec.classList.remove("hidden");
-        btnStudent.className = "px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer bg-gold text-[#0f2942] shadow";
-        btnAdmin.className = "px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer bg-white/10 hover:bg-white/20 text-white border border-white/20";
-        updateStudentSessionBanner();
-        filterStudentDropdown();
+        box.className = 'status-box status-err';
+        box.textContent = data.message || 'لا توجد جلسة حضور مفتوحة حالياً من قبل الأستاذ.';
       }
+    } catch (e) {
+      box.className = 'status-box status-err';
+      box.textContent = 'تعذر الاتصال بالسحابة، تأكد من اتصال الإنترنت.';
     }
+  }
 
-    function toggleAdminPwd() {
-      const inp = document.getElementById("adminPwd");
-      inp.type = inp.type === "password" ? "text" : "password";
-    }
+  async function startCloudSession() {
+    const status = document.getElementById('teacher-status');
+    status.classList.remove('hidden');
+    status.className = 'status-box status-info';
+    status.textContent = '⏳ جاري فتح الجلسة على السحابة...';
 
-    document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const val = document.getElementById("adminPwd").value.trim();
-      const err = document.getElementById("adminLoginError");
-      const card = document.getElementById("adminLockCard");
+    const mins = parseInt(document.getElementById('session-duration').value) || 15;
+    const sessionId = Math.floor(Date.now() / 1000);
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const token = Math.random().toString(36).substring(2) + Date.now().toString(36);
+    const expiresAt = Date.now() + mins * 60 * 1000;
 
-      if (val === ADMIN_PASSWORD) {
-        sessionStorage.setItem(STORAGE_KEYS.adminUnlocked, "true");
-        document.getElementById("adminLockCard").classList.add("hidden");
-        document.getElementById("adminDashboard").classList.remove("hidden");
-        err.classList.add("hidden");
-        document.getElementById("adminPwd").value = "";
-        showToast("تم فتح لوحة تحكم الأستاذ بنجاح.");
+    const codeHash = await sha256(code);
+    const tokenHash = await sha256(token);
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'startSession',
+          sessionId, tokenHash, codeHash, expiresAt
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        status.className = 'status-box status-ok';
+        status.textContent = '✅ تم تفعيل الجلسة سحابياً بنجاح! يمكن للطلبة المسح الآن.';
+        document.getElementById('active-code-wrap').classList.remove('hidden');
+        document.getElementById('display-code').textContent = code;
+        document.getElementById('display-expiry').textContent = `تنتهي الساعة: ${new Date(expiresAt).toLocaleTimeString('ar-IQ')}`;
+
+        const baseUrl = window.location.origin + window.location.pathname;
+        const qrUrl = `${baseUrl}?session=${sessionId}&mode=student`;
+        document.getElementById('qrcode').innerHTML = '';
+        new QRCode(document.getElementById('qrcode'), { text: qrUrl, width: 220, height: 220 });
+        document.getElementById('qr-url-text').textContent = qrUrl;
       } else {
-        err.classList.remove("hidden");
-        card.classList.remove("animate-shake");
-        void card.offsetWidth;
-        card.classList.add("animate-shake");
+        status.className = 'status-box status-err';
+        status.textContent = data.message || 'فشل فتح الجلسة';
       }
-    });
-
-    function lockAdmin() {
-      sessionStorage.removeItem(STORAGE_KEYS.adminUnlocked);
-      document.getElementById("adminDashboard").classList.add("hidden");
-      document.getElementById("adminLockCard").classList.remove("hidden");
+    } catch (e) {
+      status.className = 'status-box status-err';
+      status.textContent = 'حدث خطأ أثناء الاتصال بـ Google Sheets: ' + e.message;
     }
+  }
 
-    /* =========================================================================
-       5. SESSION & QR CODE MANAGEMENT
-       ========================================================================= */
-    async function startNewSession() {
-      const subject = document.getElementById("sessionSubject").value.trim() || "محاضرة الصف الرابع";
-      const dateVal = document.getElementById("sessionDate").value || new Date().toISOString().split("T")[0];
-      const durationMin = parseInt(document.getElementById("sessionDuration").value, 10) || 10;
-
-      const token = generateToken();
-      const verifyCode = generateRandomCode();
-      const tokenHash = await sha256(token);
-      const codeHash = await sha256(verifyCode);
-
-      const now = Date.now();
-      const expiresAt = now + durationMin * 60 * 1000;
-      const newSessionId = sessions.length + 1;
-
-      const newSession = {
-        session_id: newSessionId,
-        subject,
-        date: dateVal,
-        token,
-        token_hash: tokenHash,
-        verification_code_display: verifyCode,
-        verification_code_hash: codeHash,
-        created_at: new Date(now).toISOString(),
-        expires_at: expiresAt,
-        is_active: true,
-        created_by: "الأستاذ الدكتور أيسر محمد فاضل"
-      };
-
-      // Deactivate previous sessions
-      sessions.forEach(s => s.is_active = false);
-      sessions.push(newSession);
-      currentSession = newSession;
-      saveData();
-
-      renderActiveSessionUI();
-      renderAttendanceTable();
-      showToast(`تم بدء الجلسة #${newSessionId} وتوليد رمز QR بنجاح.`);
-    }
-
-    async function regenerateCode() {
-      if (!currentSession) return;
-      const newToken = generateToken();
-      const newCode = generateRandomCode();
-      currentSession.token = newToken;
-      currentSession.token_hash = await sha256(newToken);
-      currentSession.verification_code_display = newCode;
-      currentSession.verification_code_hash = await sha256(newCode);
-      currentSession.is_active = true;
-      saveData();
-      renderActiveSessionUI();
-      showToast("تم تجديد رمز التحقق ورمز QR بنجاح.");
-    }
-
-    function endCurrentSession() {
-      if (!currentSession) return;
-      currentSession.is_active = false;
-      saveData();
-      renderActiveSessionUI();
-      showToast("تم إنهاء الجلسة الحالية.", "error");
-    }
-
-    function renderActiveSessionUI() {
-      const placeholder = document.getElementById("noSessionPlaceholder");
-      const box = document.getElementById("activeSessionBox");
-      const hashBox = document.getElementById("hashInfoBox");
-
-      if (!currentSession) {
-        placeholder.classList.remove("hidden");
-        box.classList.add("hidden");
-        hashBox.classList.add("hidden");
-        return;
-      }
-
-      placeholder.classList.add("hidden");
-      box.classList.remove("hidden");
-      hashBox.classList.remove("hidden");
-
-      document.getElementById("activeSubjectLabel").textContent = currentSession.subject;
-      document.getElementById("activeSessionId").textContent = `#${currentSession.session_id}`;
-      document.getElementById("activeDateLabel").textContent = currentSession.date;
-      document.getElementById("activeVerifyCode").textContent = currentSession.verification_code_display;
-      document.getElementById("displayTokenHash").textContent = currentSession.token_hash.slice(0, 28) + "...";
-      document.getElementById("displayCodeHash").textContent = currentSession.verification_code_hash.slice(0, 28) + "...";
-
-      document.getElementById("printSubject").textContent = currentSession.subject;
-      document.getElementById("printDate").textContent = currentSession.date;
-
-      // Render QR Code
-      const qrContainer = document.getElementById("qrcodeCanvas");
-      qrContainer.innerHTML = "";
-      const baseUrl = window.location.href.split("?")[0];
-      const qrUrl = `${baseUrl}?session=${encodeURIComponent(currentSession.session_id)}&token=${encodeURIComponent(currentSession.token)}`;
-
-      qrInstance = new QRCode(qrContainer, {
-        text: qrUrl,
-        width: 170,
-        height: 170,
-        colorDark: "#0f2942",
-        colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.H
+  async function closeCloudSession() {
+    const status = document.getElementById('teacher-status');
+    status.classList.remove('hidden');
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'closeSession' })
       });
+      status.className = 'status-box status-info';
+      status.textContent = '⛔ تم إغلاق الجلسة الحالية.';
+      document.getElementById('active-code-wrap').classList.add('hidden');
+      document.getElementById('qrcode').innerHTML = '<span style="color:var(--muted);">الجلسة مغلقة</span>';
+    } catch (e) {
+      status.className = 'status-box status-err';
+      status.textContent = 'تعذر إغلاق الجلسة.';
+    }
+  }
 
-      // Countdown Timer
-      if (countdownInterval) clearInterval(countdownInterval);
-      const updateTimer = () => {
-        const timerEl = document.getElementById("countdownTimer");
-        const badgeEl = document.getElementById("sessionStatusBadge");
-        const remaining = currentSession.expires_at - Date.now();
+  async function submitAttendance() {
+    const studentId = document.getElementById('student-select').value;
+    const code = document.getElementById('student-code').value.trim();
+    const resBox = document.getElementById('student-result');
+    const btn = document.getElementById('submit-att-btn');
 
-        if (!currentSession.is_active || remaining <= 0) {
-          timerEl.textContent = "00:00";
-          badgeEl.textContent = "جلسة منتهية";
-          badgeEl.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800";
-          if (currentSession.is_active) {
-            currentSession.is_active = false;
-            saveData();
-          }
-          clearInterval(countdownInterval);
-          return;
-        }
-
-        const mins = Math.floor(remaining / 60000);
-        const secs = Math.floor((remaining % 60000) / 1000);
-        timerEl.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-        badgeEl.textContent = "جلسة نشطة الآن";
-        badgeEl.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
-      };
-      updateTimer();
-      countdownInterval = setInterval(updateTimer, 1000);
+    if (!studentId || code.length !== 6) {
+      resBox.className = 'status-box status-err';
+      resBox.textContent = 'يرجى اختيار اسمك وإدخال رمز التحقق المكون من 6 أرقام.';
+      resBox.classList.remove('hidden');
+      return;
     }
 
-    /* =========================================================================
-       6. ATTENDANCE TABLE & STATS
-       ========================================================================= */
-    function renderAttendanceTable() {
-      const tbody = document.getElementById("attendanceTableBody");
-      const query = (document.getElementById("searchStudent").value || "").trim().toLowerCase();
+    const student = STUDENTS.find(s => s.id === studentId);
+    const codeHash = await sha256(code);
 
-      const sessionRecords = currentSession
-        ? attendance.filter(a => a.session_id === currentSession.session_id)
-        : [];
+    btn.disabled = true;
+    resBox.className = 'status-box status-info';
+    resBox.textContent = '⏳ جاري تسجيل الحضور في سجل الأستاذ...';
+    resBox.classList.remove('hidden');
 
-      const presentIds = new Set(sessionRecords.map(r => r.student_id));
-      const presentCount = presentIds.size;
-      const totalCount = students.length;
-      const absentCount = totalCount - presentCount;
-      const rate = totalCount ? Math.round((presentCount / totalCount) * 100) : 0;
-
-      document.getElementById("kpiTotal").textContent = totalCount;
-      document.getElementById("kpiPresent").textContent = presentCount;
-      document.getElementById("kpiAbsent").textContent = absentCount;
-      document.getElementById("kpiRate").textContent = `${rate}%`;
-
-      tbody.innerHTML = "";
-      students
-        .filter(s =>
-          !query ||
-          s.full_name.toLowerCase().includes(query) ||
-          s.student_id.toLowerCase().includes(query) ||
-          (s.university_id || "").toLowerCase().includes(query)
-        )
-        .forEach((student, idx) => {
-          const rec = sessionRecords.find(r => r.student_id === student.student_id);
-          const isPresent = Boolean(rec);
-          const timeText = rec ? rec.scanned_at : "—";
-          const statusBadge = isPresent
-            ? `<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">حاضر</span>`
-            : `<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">غائب</span>`;
-
-          const actionBtn = currentSession
-            ? (isPresent
-                ? `<button onclick="toggleManualAttendance('${student.student_id}', false)" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">إلغاء الحضور</button>`
-                : `<button onclick="toggleManualAttendance('${student.student_id}', true)" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold cursor-pointer">تسجيل يدوي</button>`)
-            : `<span class="text-xs text-slate-400">—</span>`;
-
-          tbody.innerHTML += `
-            <tr class="hover:bg-slate-50/80 transition">
-              <td class="py-3 px-4 text-slate-500 font-semibold">${idx + 1}</td>
-              <td class="py-3 px-4 font-mono text-xs font-bold text-navy">${student.student_id}</td>
-              <td class="py-3 px-4 font-bold text-slate-800">${student.full_name}</td>
-              <td class="py-3 px-4 text-xs font-mono text-slate-600">${student.university_id || "—"}</td>
-              <td class="py-3 px-4 text-center">${statusBadge}</td>
-              <td class="py-3 px-4 text-center text-xs font-semibold text-slate-600">${timeText}</td>
-              <td class="py-3 px-4 text-center no-print">${actionBtn}</td>
-            </tr>
-          `;
-        });
-    }
-
-    function toggleManualAttendance(studentId, makePresent) {
-      if (!currentSession) return;
-      if (makePresent) {
-        const exists = attendance.some(a => a.session_id === currentSession.session_id && a.student_id === studentId);
-        if (!exists) {
-          attendance.push({
-            attendance_id: Date.now(),
-            student_id: studentId,
-            session_id: currentSession.session_id,
-            attendance_date: currentSession.date,
-            scanned_at: new Date().toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
-            status: "present"
-          });
-          showToast("تم تسجيل الحضور يدوياً.");
-        }
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'markAttendance',
+          studentId: student.id,
+          studentName: student.name,
+          codeHash
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        resBox.className = 'status-box status-ok';
+        resBox.textContent = '✅ ' + data.message;
       } else {
-        attendance = attendance.filter(a => !(a.session_id === currentSession.session_id && a.student_id === studentId));
-        showToast("تم إلغاء الحضور.", "error");
+        resBox.className = 'status-box status-err';
+        resBox.textContent = '❌ ' + data.message;
       }
-      saveData();
-      renderAttendanceTable();
+    } catch (e) {
+      resBox.className = 'status-box status-err';
+      resBox.textContent = 'تعذر الاتصال بالسيرفر، يرجى المحاولة مرة أخرى.';
+    } finally {
+      btn.disabled = false;
     }
+  }
 
-    /* =========================================================================
-       7. STUDENT PORTAL LOGIC
-       ========================================================================= */
-    function updateStudentSessionBanner() {
-      const banner = document.getElementById("studentSessionInfo");
-      if (!currentSession) {
-        banner.className = "rounded-2xl p-4 text-sm font-bold text-center border bg-rose-50 border-rose-200 text-rose-800";
-        banner.textContent = "لا توجد جلسة حضور مفتوحة حالياً من قِبل الأستاذ.";
-        return;
-      }
-      const remaining = currentSession.expires_at - Date.now();
-      if (!currentSession.is_active || remaining <= 0) {
-        banner.className = "rounded-2xl p-4 text-sm font-bold text-center border bg-amber-50 border-amber-200 text-amber-800";
-        banner.textContent = `انتهت صلاحية الجلسة رقم #${currentSession.session_id} (${currentSession.subject}).`;
-        return;
-      }
-      banner.className = "rounded-2xl p-4 text-sm font-bold text-center border bg-emerald-50 border-emerald-200 text-emerald-800";
-      banner.textContent = `الجلسة النشطة: ${currentSession.subject} (#${currentSession.session_id}) — متاحة للتسجيل`;
-    }
-
-    function filterStudentDropdown() {
-      const query = (document.getElementById("studentQuickSearch").value || "").trim().toLowerCase();
-      const select = document.getElementById("studentSelect");
-      const currentVal = select.value;
-
-      select.innerHTML = `<option value="">-- اختر اسم الطالب --</option>`;
-      students
-        .filter(s => !query || s.full_name.toLowerCase().includes(query) || s.student_id.toLowerCase().includes(query))
-        .forEach(s => {
-          const opt = document.createElement("option");
-          opt.value = s.student_id;
-          opt.textContent = `${s.student_id} — ${s.full_name}`;
-          if (s.student_id === currentVal) opt.selected = true;
-          select.appendChild(opt);
-        });
-    }
-
-    function simulateQRScan() {
-      updateStudentSessionBanner();
-      if (currentSession && currentSession.is_active && currentSession.expires_at > Date.now()) {
-        showToast("تم التقاط بيانات الجلسة النشطة! أدخل رمز التحقق واسمك لتأكيد الحضور.");
-        document.getElementById("studentQuickSearch").focus();
-      } else {
-        showToast("لا توجد جلسة نشطة حالياً للمسح.", "error");
-      }
-    }
-
-    document.getElementById("studentCheckinForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const resultBox = document.getElementById("studentResultBox");
-      const studentId = document.getElementById("studentSelect").value;
-      const enteredCode = document.getElementById("studentVerifyCode").value.trim();
-
-      const showResult = (msg, ok) => {
-        resultBox.textContent = msg;
-        resultBox.className = `rounded-2xl p-4 text-sm font-bold leading-relaxed border text-center ${
-          ok ? "bg-emerald-50 border-emerald-300 text-emerald-900" : "bg-rose-50 border-rose-300 text-rose-800"
-        }`;
-        resultBox.classList.remove("hidden");
-      };
-
-      if (!currentSession || !currentSession.is_active || currentSession.expires_at <= Date.now()) {
-        showResult("عذراً، لا توجد جلسة نشطة أو انتهت صلاحية رمز QR.", false);
-        return;
-      }
-
-      if (!studentId) {
-        showResult("يرجى اختيار اسم الطالب من القائمة أولاً.", false);
-        return;
-      }
-
-      // Verify SHA-256 hash of entered verification code
-      const enteredHash = await sha256(enteredCode);
-      if (enteredHash !== currentSession.verification_code_hash) {
-        showResult("رمز التحقق غير صحيح! يرجى التأكد من الرقم المعروض على شاشة الأستاذ.", false);
-        return;
-      }
-
-      // Check UNIQUE (student_id, session_id)
-      const alreadyExists = attendance.some(
-        a => a.session_id === currentSession.session_id && a.student_id === studentId
-      );
-      if (alreadyExists) {
-        showResult("تم تسجيل حضورك مسبقاً في هذه الجلسة! لا يمكن التسجيل مرتين.", false);
-        return;
-      }
-
-      const studentObj = students.find(s => s.student_id === studentId);
-      const timeNow = new Date().toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-
-      attendance.push({
-        attendance_id: Date.now(),
-        student_id: studentId,
-        session_id: currentSession.session_id,
-        attendance_date: currentSession.date,
-        scanned_at: timeNow,
-        status: "present"
-      });
-      saveData();
-      renderAttendanceTable();
-
-      showResult(
-        `تم تسجيل حضورك بنجاح!\nالطالب: ${studentObj.full_name} (${studentId})\nالجلسة: #${currentSession.session_id} — الوقت: ${timeNow}`,
-        true
-      );
-      document.getElementById("studentVerifyCode").value = "";
-      showToast("تم تسجيل الحضور وتحديث لوحة الأستاذ.");
-    });
-
-    /* =========================================================================
-       8. MANAGE STUDENTS MODAL & CSV EXPORT
-       ========================================================================= */
-    function openStudentsModal() {
-      const body = document.getElementById("studentsModalBody");
-      body.innerHTML = "";
-      students.forEach(s => {
-        body.innerHTML += `
-          <div class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-            <div class="text-sm font-bold text-slate-800">
-              <span class="font-mono text-xs text-navy ml-1.5">${s.student_id}</span>
-              ${s.full_name}
-            </div>
-            <input type="text" data-sid="${s.student_id}" value="${s.university_id || ""}" placeholder="الرقم الجامعي"
-              class="w-36 sm:w-44 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-mono text-center focus:border-navy outline-none" />
-          </div>
-        `;
-      });
-      document.getElementById("studentsModal").classList.remove("hidden");
-    }
-
-    function closeStudentsModal() {
-      document.getElementById("studentsModal").classList.add("hidden");
-    }
-
-    function saveUniversityIds() {
-      const inputs = document.querySelectorAll("#studentsModalBody input[data-sid]");
-      inputs.forEach(inp => {
-        const sid = inp.getAttribute("data-sid");
-        const st = students.find(s => s.student_id === sid);
-        if (st) st.university_id = inp.value.trim();
-      });
-      saveData();
-      renderAttendanceTable();
-      closeStudentsModal();
-      showToast("تم حفظ الأرقام الجامعية بنجاح.");
-    }
-
-    function exportCSV() {
-      const sessionRecords = currentSession
-        ? attendance.filter(a => a.session_id === currentSession.session_id)
-        : [];
-      let csv = "\uFEFFالمعرف,الاسم الكامل,الرقم الجامعي,الحالة,وقت التسجيل,التاريخ,المادة\n";
-      const subj = currentSession ? currentSession.subject : "—";
-      const dt = currentSession ? currentSession.date : "—";
-
-      students.forEach(s => {
-        const rec = sessionRecords.find(r => r.student_id === s.student_id);
-        const status = rec ? "حاضر" : "غائب";
-        const time = rec ? rec.scanned_at : "—";
-        csv += `"${s.student_id}","${s.full_name}","${s.university_id || ""}","${status}","${time}","${dt}","${subj}"\n`;
-      });
-
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `حضور_الصف_الرابع_${dt}.csv`;
-      a.click();
-      showToast("تم تصدير كشف الحضور بصيغة CSV.");
-    }
-
-    /* =========================================================================
-       9. INITIALIZATION ON PAGE LOAD
-       ========================================================================= */
-    window.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("sessionDate").value = new Date().toISOString().split("T")[0];
-      loadData();
-
-      if (sessionStorage.getItem(STORAGE_KEYS.adminUnlocked) === "true") {
-        document.getElementById("adminLockCard").classList.add("hidden");
-        document.getElementById("adminDashboard").classList.remove("hidden");
-      }
-
-      if (currentSession) renderActiveSessionUI();
-      renderAttendanceTable();
-      filterStudentDropdown();
-
-      // Auto-switch to student portal if opened via QR URL parameter (?session=...)
-      const params = new URLSearchParams(window.location.search);
-      if (params.has("session")) {
-        switchTab("student");
-      }
-    });
-  </script>
+  // التهيئة عند فتح الصفحة
+  populateStudents(STUDENTS);
+  checkCloudSession();
+</script>
 </body>
 </html>
